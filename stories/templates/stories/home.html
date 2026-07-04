@@ -1,0 +1,420 @@
+{% extends 'stories/base.html' %}
+{% block title %}StoryBook — Stories That Come Alive{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="relative overflow-hidden py-20 px-6">
+  <div class="blob-1"></div>
+  <div class="blob-2"></div>
+  <div class="max-w-4xl mx-auto text-center relative z-10">
+    <div class="inline-flex items-center gap-2 text-amber-400 text-xs px-4 py-1.5 rounded-full mb-6 font-semibold border" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3)">
+      ✨ {{ stories_count }}+ Stories · Audio Narration · AI Comics
+    </div>
+    <h1 class="text-5xl md:text-6xl font-black leading-tight mb-4">
+      Stories that come
+      <span style="background:linear-gradient(to right,#fbbf24,#f97316,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent"> alive</span>
+    </h1>
+    <p class="text-slate-400 text-lg max-w-2xl mx-auto mb-8">
+      Animated comic stories for children, men &amp; women. Tap a cover to watch it come alive — then dive into a world of imagination.
+    </p>
+    <div class="flex items-center justify-center gap-3 flex-wrap">
+      <button onclick="document.getElementById('stories').scrollIntoView({behavior:'smooth'})"
+              class="font-bold px-8 py-3 rounded-full text-base hover:scale-105 transition-all"
+              style="background:linear-gradient(to right,#fbbf24,#f97316);color:#0f172a">
+        📖 Start Reading Free
+      </button>
+      <button class="border border-slate-600 text-white px-6 py-3 rounded-full text-base hover:border-slate-400 transition-colors flex items-center gap-2">
+        🎧 Hear a Story
+      </button>
+    </div>
+    <div class="flex justify-center gap-10 mt-12">
+      <div class="text-center"><div class="text-xl font-bold">{{ stories_count }}+</div><div class="text-xs text-slate-500">Stories</div></div>
+      <div class="text-center"><div class="text-xl font-bold">50K+</div><div class="text-xs text-slate-500">Readers</div></div>
+      <div class="text-center"><div class="text-xl font-bold">🎙️ Real</div><div class="text-xs text-slate-500">Emotions</div></div>
+      <div class="text-center"><div class="text-xl font-bold">🤖 AI</div><div class="text-xs text-slate-500">Comics</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="sticky top-16 z-30 px-6 py-3 border-b border-slate-800" style="background:rgba(2,6,23,0.92);backdrop-filter:blur(12px)">
+  <div class="max-w-6xl mx-auto flex items-center gap-3 overflow-x-auto">
+    <span class="text-sm text-slate-400 font-semibold whitespace-nowrap">Browse:</span>
+    <button onclick="filterSection('all')"      id="pill-all"      class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">✨ All Stories</button>
+    <button onclick="filterSection('children')" id="pill-children" class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">🌈 For Children</button>
+    <button onclick="filterSection('men')"      id="pill-men"      class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">⚔️ For Men</button>
+    <button onclick="filterSection('women')"    id="pill-women"    class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">🌸 For Women</button>
+    <div class="ml-auto shrink-0">
+      <input oninput="searchStories(this.value)" type="text" placeholder="🔍 Search stories..."
+             class="text-sm px-3 py-1.5 rounded-full outline-none w-44 border transition-colors"
+             style="background:#1e293b;border-color:#334155;color:white"
+             onfocus="this.style.borderColor='#f59e0b'" onblur="this.style.borderColor='#334155'" />
+    </div>
+  </div>
+</div>
+
+<!-- STORY GRID -->
+<main id="stories" class="max-w-6xl mx-auto px-6 py-8">
+
+  <div id="sec-children" class="mb-12 section-fade">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-lg" style="background:linear-gradient(to br,#facc15,#fb923c)">🌈</div>
+      <div>
+        <h2 class="text-xl font-bold">For Children</h2>
+        <p class="text-slate-400 text-xs" id="count-children">Loading...</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5" id="grid-children"></div>
+  </div>
+
+  <div id="sec-men" class="mb-12 section-fade">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-lg" style="background:linear-gradient(to br,#475569,#1d4ed8)">⚔️</div>
+      <div>
+        <h2 class="text-xl font-bold">For Men</h2>
+        <p class="text-slate-400 text-xs" id="count-men">Loading...</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5" id="grid-men"></div>
+  </div>
+
+  <div id="sec-women" class="mb-12 section-fade">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-lg" style="background:linear-gradient(to br,#fb7185,#c026d3)">🌸</div>
+      <div>
+        <h2 class="text-xl font-bold">For Women</h2>
+        <p class="text-slate-400 text-xs" id="count-women">Loading...</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5" id="grid-women"></div>
+  </div>
+
+  <div id="sec-women" class="mb-12 section-fade">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-lg" style="background:linear-gradient(to br,#fb7185,#c026d3)">🌸</div>
+      <div>
+        <h2 class="text-xl font-bold">Comic Series</h2>
+        <p class="text-slate-400 text-xs" id="count-women">Loading...</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5" id="grid-women"></div>
+  </div>
+
+
+</main>
+
+<!-- FEATURES -->
+<section id="features" class="border-y border-slate-800 py-10 px-6" style="background:#0f172a">
+  <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
+    <div class="flex flex-col items-center text-center p-4 rounded-2xl hover:bg-slate-800 transition-colors">
+      <span class="text-4xl mb-3">🎬</span>
+      <div class="font-bold text-sm mb-1">Animated Covers</div>
+      <div class="text-slate-400 text-xs leading-relaxed">Stories come alive on first open — tap to replay anytime</div>
+    </div>
+    <div class="flex flex-col items-center text-center p-4 rounded-2xl hover:bg-slate-800 transition-colors">
+      <span class="text-4xl mb-3">🎧</span>
+      <div class="font-bold text-sm mb-1">Emotional Audio</div>
+      <div class="text-slate-400 text-xs leading-relaxed">Real girl/child voice narrates with genuine emotions</div>
+    </div>
+    <div class="flex flex-col items-center text-center p-4 rounded-2xl hover:bg-slate-800 transition-colors">
+      <span class="text-4xl mb-3">🤖</span>
+      <div class="font-bold text-sm mb-1">AI Comics</div>
+      <div class="text-slate-400 text-xs leading-relaxed">Describe a story — our AI generates it just for you</div>
+    </div>
+    <div class="flex flex-col items-center text-center p-4 rounded-2xl hover:bg-slate-800 transition-colors">
+      <span class="text-4xl mb-3">💎</span>
+      <div class="font-bold text-sm mb-1">Premium Access</div>
+      <div class="text-slate-400 text-xs leading-relaxed">Unlock exclusive stories and unlimited reading</div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK MODAL -->
+<div id="modal" class="modal-backdrop hidden">
+  <div id="modal-book" class="modal-book opening bg-transparent rounded-2xl overflow-hidden shadow-2xl w-full max-w-2xl max-h-screen overflow-y-auto"></div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+const STORIES        = {{ stories_json|safe }};
+const ACTIVE_SECTION = '{{ active_section }}';
+
+const CFG = {
+  children: { grad:'linear-gradient(135deg,#fb923c,#f87171,#ec4899)', emoji:'🌈', accent:'#fb923c' },
+  men:      { grad:'linear-gradient(135deg,#374151,#475569,#52525b)', emoji:'⚔️', accent:'#94a3b8' },
+  women:    { grad:'linear-gradient(135deg,#f43f5e,#ec4899,#c026d3)', emoji:'💎', accent:'#f43f5e' },
+};
+
+let currentStory = null;
+let currentPage  = 0;
+
+/* ── RENDER CARDS ── */
+function renderCards(stories, gridId, countId) {
+  const grid    = document.getElementById(gridId);
+  const countEl = document.getElementById(countId);
+  grid.innerHTML = '';
+  if (countEl) countEl.textContent = `${stories.length} stories · Click cover to animate & read`;
+
+  if (!stories.length) {
+    grid.innerHTML = '<p class="text-slate-500 text-sm col-span-4 text-center py-8">No stories yet — add from Admin panel.</p>';
+    return;
+  }
+
+  stories.forEach(s => {
+    const cfg      = CFG[s.section] || CFG.children;
+    const hasCover = s.cover    && s.cover    !== '';
+    const hasAnim  = s.animated && s.animated !== '';
+    const pageCount = s.pages ? s.pages.length : 0;
+
+    const card = document.createElement('div');
+    card.className = 'story-card';
+
+    card.innerHTML = `
+      <div class="rounded-2xl overflow-hidden shadow-xl">
+        <div class="relative h-52 overflow-hidden" style="${!hasCover ? 'background:' + cfg.grad : ''}">
+          ${hasCover
+            ? `<img src="${s.cover}"
+                    data-static="${s.cover}"
+                    data-animated="${s.animated || ''}"
+                    class="anim-img w-full h-full object-cover" />`
+            : `<div class="flex items-center justify-center h-full">
+                 <span class="text-7xl">${cfg.emoji}</span>
+               </div>`
+          }
+          <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(0,0,0,0.5),transparent)"></div>
+          <div class="absolute top-2 left-2 text-white text-xs px-2 py-0.5 rounded-full flex items-center gap-1" style="background:rgba(0,0,0,0.55)">🎧 Audio</div>
+          <div class="absolute top-2 right-2 text-white text-xs px-2 py-0.5 rounded-full" style="background:rgba(0,0,0,0.55)">${pageCount}p</div>
+          ${hasAnim
+            ? `<button class="replay-btn absolute bottom-2 right-2 text-white text-xs px-2 py-0.5 rounded-full" style="background:rgba(0,0,0,0.65)">▶ Replay</button>`
+            : ''}
+        </div>
+        <div class="p-3" style="background:#1e293b">
+          <h3 class="font-bold text-sm leading-tight" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${s.title}">${s.title}</h3>
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-xs capitalize" style="color:#94a3b8">${s.section}</span>
+            <button class="text-xs text-white px-2 py-0.5 rounded-full font-semibold" style="background:${cfg.accent}">Read</button>
+          </div>
+        </div>
+      </div>`;
+
+    // Replay button — sirf animation, book mat kholo
+    const replayBtn = card.querySelector('.replay-btn');
+    if (replayBtn) {
+      replayBtn.addEventListener('click', e => { e.stopPropagation(); playAnim(s, card); });
+    }
+
+    // Card click → book kholo
+    card.addEventListener('click', () => openBook(s));
+    grid.appendChild(card);
+
+    // Auto-play once on load
+    if (hasAnim) setTimeout(() => playAnim(s, card), 300 + Math.random() * 600);
+  });
+}
+
+/* ── ANIMATION ── */
+function playAnim(s, card) {
+  const img = card.querySelector('.anim-img');
+  if (!img || !s.animated || img.dataset.animating === '1') return;
+  img.dataset.animating = '1';
+  img.src = s.animated;
+  setTimeout(() => { img.src = s.cover; img.dataset.animating = '0'; }, 2000);
+}
+
+/* ── MODAL ── */
+function openBook(story) {
+  currentStory = story;
+  currentPage  = 0;
+  renderModal();
+  const modal = document.getElementById('modal');
+  const book  = document.getElementById('modal-book');
+  modal.classList.remove('hidden');
+  book.classList.add('opening');
+  book.classList.remove('open');
+  setTimeout(() => { book.classList.remove('opening'); book.classList.add('open'); }, 50);
+}
+
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+
+function renderModal() {
+  const s       = currentStory;
+  const cfg     = CFG[s.section] || CFG.children;
+  const pages   = s.pages || [];
+  const total   = pages.length || 1;
+  const page    = pages[currentPage] || {};
+  const text    = page.text || s.description || 'Story content coming soon...';
+  const imgSrc  = page.animated_image || page.illustration || '';
+  const imgStatic = page.illustration || imgSrc;
+
+  const dots = Array.from({ length: Math.min(total, 8) }, (_, i) =>
+    `<button onclick="setPage(${i})" class="w-2 h-2 rounded-full transition-all"
+       style="background:${i === currentPage ? 'white' : '#475569'};
+              transform:${i === currentPage ? 'scale(1.3)' : 'scale(1)'}"></button>`
+  ).join('');
+
+  const headerBg = s.cover
+    ? `background-image:url('${s.cover}');background-size:cover;background-position:center`
+    : `background:${cfg.grad}`;
+
+  document.getElementById('modal-book').innerHTML = `
+    <div>
+      <div class="p-4 flex items-center justify-between relative" style="${headerBg}">
+        <div class="absolute inset-0" style="background:rgba(0,0,0,0.5)"></div>
+        <div class="relative z-10">
+          <div class="font-bold text-lg">${s.title}</div>
+          <div class="text-sm" style="color:rgba(255,255,255,0.7)">Section: ${s.section}</div>
+        </div>
+        <div class="relative z-10 flex items-center gap-3">
+          <span class="text-3xl">${cfg.emoji}</span>
+          <button id="bm-btn" onclick="toggleBookmark(${s.id})"
+                  class="w-8 h-8 rounded-full flex items-center justify-center text-lg transition-colors"
+                  style="background:rgba(0,0,0,0.35); color:white;"
+                  title="Bookmark">
+            ${s.bookmarked ? '🔖' : '🤍'}
+          </button>
+          <button onclick="closeModal()"
+                  class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/50 transition-colors text-lg"
+                  style="background:rgba(0,0,0,0.35);color:white">✕</button>
+        </div>
+      </div>
+
+      <div class="p-8 relative" style="background:#fffbeb;min-height:280px">
+        <div class="absolute right-0 top-0 bottom-0 w-1" style="background:linear-gradient(to bottom,#d97706,#b45309)"></div>
+        <div class="text-xs font-semibold mb-4 uppercase tracking-wider" style="color:#94a3b8">📖 Page ${currentPage + 1} of ${total}</div>
+
+        ${imgSrc ? `
+        <div class="rounded-xl overflow-hidden mb-4 cursor-pointer" id="page-img-wrap">
+          <img id="page-modal-img" src="${imgSrc}"
+               data-animated="${page.animated_image || ''}"
+               data-static="${imgStatic}"
+               class="w-full object-cover max-h-44" />
+          <p class="text-center text-xs py-1" style="background:#fef3c7;color:#92400e">👆 Tap image to replay</p>
+        </div>` : ''}
+
+        <p class="text-base leading-relaxed font-serif" style="color:#374151;font-family:'Merriweather',serif">${text}</p>
+
+        <div class="mt-6 flex items-center gap-3 rounded-xl p-3" style="background:#f5f3ff;border:1px solid #ddd6fe">
+          <button class="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg shadow-md" style="background:#8b5cf6">🎧</button>
+          <div>
+            <div class="text-xs font-bold" style="color:#6d28d9">Listen to this page</div>
+            <div class="text-xs" style="color:#8b5cf6">Narrated with real emotion 🎙️</div>
+          </div>
+          <div class="flex items-center ml-auto gap-0.5">
+            <div class="wave-bar" style="height:14px"></div>
+            <div class="wave-bar" style="height:28px"></div>
+            <div class="wave-bar" style="height:36px"></div>
+            <div class="wave-bar" style="height:20px"></div>
+            <div class="wave-bar" style="height:32px"></div>
+            <div class="wave-bar" style="height:16px"></div>
+            <div class="wave-bar" style="height:28px"></div>
+            <div class="wave-bar" style="height:24px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 flex items-center justify-between" style="background:#1e293b">
+        <button onclick="setPage(${currentPage - 1})" ${currentPage === 0 ? 'disabled' : ''}
+                class="text-sm text-white px-4 py-1.5 rounded-lg transition-colors"
+                style="background:#334155;opacity:${currentPage === 0 ? 0.3 : 1}">← Prev</button>
+        <div class="flex gap-1.5 flex-wrap justify-center">${dots}</div>
+        <button onclick="setPage(${currentPage + 1})" ${currentPage === total - 1 ? 'disabled' : ''}
+                class="text-sm text-white px-4 py-1.5 rounded-lg font-semibold"
+                style="background:${cfg.accent};opacity:${currentPage === total - 1 ? 0.3 : 1}">Next →</button>
+      </div>
+    </div>`;
+
+  // Auto-play page image animation
+  const pageImg = document.getElementById('page-modal-img');
+  if (pageImg && pageImg.dataset.animated && pageImg.dataset.animated !== pageImg.dataset.static) {
+    setTimeout(() => {
+      pageImg.src = pageImg.dataset.animated;
+      setTimeout(() => { pageImg.src = pageImg.dataset.static; }, 2000);
+    }, 400);
+    pageImg.addEventListener('click', () => {
+      pageImg.src = pageImg.dataset.animated;
+      setTimeout(() => { pageImg.src = pageImg.dataset.static; }, 2000);
+    });
+  }
+}
+
+function setPage(p) {
+  const total = currentStory.pages ? currentStory.pages.length : 1;
+  if (p < 0 || p >= total) return;
+  currentPage = p;
+  renderModal();
+}
+
+/* ── FILTER + SEARCH ── */
+let activeFilter = 'all';
+let searchQuery  = '';
+
+function filterSection(sec) {
+  activeFilter = sec;
+  ['all','children','men','women'].forEach(id => {
+    const el = document.getElementById(`pill-${id}`);
+    if (id === sec) { el.classList.add('pill-active');    el.classList.remove('pill'); }
+    else            { el.classList.remove('pill-active'); el.classList.add('pill');    }
+  });
+  applyFilter();
+}
+
+function searchStories(q) { searchQuery = q.toLowerCase(); applyFilter(); }
+
+function applyFilter() {
+  ['children','men','women'].forEach(sec => {
+    const secEl = document.getElementById(`sec-${sec}`);
+    if (activeFilter !== 'all' && activeFilter !== sec) { secEl.style.display = 'none'; return; }
+    secEl.style.display = 'block';
+    const filtered = STORIES.filter(s =>
+      s.section === sec &&
+      (searchQuery === '' || s.title.toLowerCase().includes(searchQuery))
+    );
+    renderCards(filtered, `grid-${sec}`, `count-${sec}`);
+  });
+}
+
+filterSection(ACTIVE_SECTION || 'all');
+
+async function toggleBookmark(storyId) {
+  {% if user.is_authenticated %}
+  try {
+    const res  = await fetch(`/bookmark/${storyId}/`, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+    });
+    const data = await res.json();
+
+    // Button update karo
+    const btn = document.getElementById('bm-btn');
+    if (btn) btn.textContent = data.bookmarked ? '🔖' : '🤍';
+
+    // STORIES array update karo
+    const s = STORIES.find(x => x.id === storyId);
+    if (s) s.bookmarked = data.bookmarked;
+
+    showToast(data.msg);
+  } catch(e) { console.error(e); }
+  {% else %}
+  window.location.href = '/users/login/';
+  {% endif %}
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.className   = 'fixed top-20 right-4 z-50 px-5 py-3 rounded-xl text-sm font-semibold shadow-xl text-white';
+  t.style.background = '#16a34a';
+  document.body.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transition = 'opacity 0.5s';
+    setTimeout(() => t.remove(), 500);
+  }, 2500);
+}
+</script>
+{% endblock %}

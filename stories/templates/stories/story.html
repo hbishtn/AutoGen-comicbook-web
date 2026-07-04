@@ -1,0 +1,93 @@
+{% extends 'stories/base.html' %}
+{% block title %}{{ story.title }} · StoryBook{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-6 py-10">
+
+  <!-- Header -->
+  <div class="rounded-2xl overflow-hidden mb-8 relative h-48">
+    {% if story.cover_image %}
+    <img src="{{ story.cover_image.url }}" class="w-full h-full object-cover" />
+    {% else %}
+    <div class="w-full h-full" style="background:linear-gradient(135deg,#fb923c,#f87171)"></div>
+    {% endif %}
+    <div class="absolute inset-0 flex items-end p-6" style="background:linear-gradient(to top,rgba(0,0,0,0.75),transparent)">
+      <div>
+        <h1 class="text-2xl font-black">{{ story.title }}</h1>
+        <p class="text-slate-300 text-sm mt-1 capitalize">{{ story.section.name }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pages -->
+  {% for page in pages %}
+  <div class="rounded-2xl p-6 mb-6" style="background:#1e293b;border-left:4px solid #f59e0b">
+    <p class="text-xs font-semibold mb-4 uppercase tracking-wider" style="color:#f59e0b">📖 Page {{ page.page_number }}</p>
+
+    {% if page.animated_image %}
+    <div class="rounded-xl overflow-hidden mb-4 cursor-pointer">
+      <img src="{% if page.illustration %}{{ page.illustration.url }}{% else %}{{ page.animated_image.url }}{% endif %}"
+           data-static="{% if page.illustration %}{{ page.illustration.url }}{% else %}{{ page.animated_image.url }}{% endif %}"
+           data-animated="{{ page.animated_image.url }}"
+           class="page-img w-full object-cover max-h-52"
+           onclick="replayImg(this)" />
+      <p class="text-center text-xs py-1.5" style="background:#0f172a;color:#64748b">👆 Tap to replay animation</p>
+    </div>
+    {% elif page.illustration %}
+    <img src="{{ page.illustration.url }}" class="rounded-xl w-full object-cover max-h-52 mb-4" />
+    {% endif %}
+
+    <p class="leading-relaxed" style="color:#e2e8f0;font-family:'Merriweather',serif;font-size:1.05rem;line-height:1.9">{{ page.text }}</p>
+
+    <!-- Audio bar -->
+    <div class="mt-4 flex items-center gap-3 rounded-xl p-3" style="background:#0f172a">
+      <button class="w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0" style="background:#8b5cf6">🎧</button>
+      <div>
+        <div class="text-xs font-bold" style="color:#a78bfa">Listen to this page</div>
+        <div class="text-xs" style="color:#64748b">Narrated with real emotion</div>
+      </div>
+      <div class="flex items-center ml-auto gap-0.5">
+        <div class="wave-bar" style="height:14px"></div>
+        <div class="wave-bar" style="height:28px"></div>
+        <div class="wave-bar" style="height:36px"></div>
+        <div class="wave-bar" style="height:20px"></div>
+        <div class="wave-bar" style="height:32px"></div>
+        <div class="wave-bar" style="height:16px"></div>
+        <div class="wave-bar" style="height:28px"></div>
+        <div class="wave-bar" style="height:24px"></div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-center text-slate-500 py-10">No pages yet — add from Admin panel.</p>
+  {% endfor %}
+
+  <div class="text-center mt-8">
+    <a href="javascript:history.back()" class="text-slate-400 hover:text-white transition-colors text-sm">← Back to stories</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Page images — auto-play on viewport enter, click to replay
+function replayImg(img) {
+  if (!img.dataset.animated) return;
+  img.src = img.dataset.animated;
+  const st = img.dataset.static;
+  if (st && st !== img.dataset.animated) setTimeout(() => { img.src = st; }, 2000);
+}
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const img = e.target;
+      replayImg(img);
+      obs.unobserve(img);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.page-img').forEach(img => obs.observe(img));
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'stories/base.html' %}
+{% block title %}{{ section.name|capfirst }} Stories{% endblock %}
+
+{% block content %}
+<h1 style="text-align:center; margin:2rem 0; text-transform:capitalize;">
+  {{ section.name }} Stories
+</h1>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1.5rem;">
+  {% for story in stories %}
+  <div class="story-tile" onclick="window.location='/story/{{ story.id }}/'">
+    <div class="tile-img-wrapper">
+      <img
+        class="tile-image"
+        src="{{ story.cover_image.url }}"
+        data-static="{{ story.cover_image.url }}"
+        data-animated="{% if story.animated_gif %}{{ story.animated_gif.url }}{% endif %}"
+        alt="{{ story.title }}"
+      />
+      {% if story.animated_gif %}
+      <button class="replay-btn" title="Replay">▶</button>
+      {% endif %}
+    </div>
+    <div style="padding:0.75rem 1rem;">
+      <h3 style="font-size:1rem; color:#fff;">{{ story.title }}</h3>
+      <p style="font-size:0.8rem; color:#aaa; margin-top:4px;">{{ story.pages.count }} pages</p>
+    </div>
+  </div>
+  {% empty %}
+    <p>Is section mein abhi koi story nahi.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.story-tile {
+  background: #16213e; border-radius: 12px;
+  overflow: hidden; cursor: pointer; transition: transform 0.2s;
+}
+.story-tile:hover { transform: scale(1.03); }
+.tile-img-wrapper { position: relative; aspect-ratio: 3/4; overflow: hidden; }
+.tile-image { width: 100%; height: 100%; object-fit: cover; }
+.replay-btn {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(0,0,0,0.65); color: #fff;
+  border: none; border-radius: 50%;
+  width: 32px; height: 32px; cursor: pointer; font-size: 12px;
+}
+</style>
+
+<script>
+function playAnimation(tile) {
+  const img       = tile.querySelector('.tile-image');
+  const animSrc   = img.dataset.animated;
+  const staticSrc = img.dataset.static;
+  if (!animSrc) return;
+
+  img.src = animSrc;                         // animated dikhao
+  setTimeout(() => { img.src = staticSrc; }, 2000);  // 2s baad cover wapas
+}
+
+// Pehli baar jab tile screen pe aaye
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      playAnimation(entry.target);
+      observer.unobserve(entry.target);      // sirf ek baar
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.story-tile').forEach(tile => observer.observe(tile));
+
+// Replay button click
+document.querySelectorAll('.replay-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();                     // book open mat karo
+    playAnimation(btn.closest('.story-tile'));
+  });
+});
+</script>
+{% endblock %}
