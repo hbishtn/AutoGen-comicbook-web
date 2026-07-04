@@ -41,7 +41,8 @@
 <div class="sticky top-16 z-30 px-6 py-3 border-b border-slate-800" style="background:rgba(2,6,23,0.92);backdrop-filter:blur(12px)">
   <div class="max-w-6xl mx-auto flex items-center gap-3 overflow-x-auto">
     <span class="text-sm text-slate-400 font-semibold whitespace-nowrap">Browse:</span>
-    <button onclick="filterSection('all')"      id="pill-all"      class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">✨ All Stories</button>
+    <!-- ✅ FIX 2 — pill-active add kiya -->
+    <button onclick="filterSection('all')"      id="pill-all"      class="pill pill-active whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">✨ All Stories</button>
     <button onclick="filterSection('children')" id="pill-children" class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">🌈 For Children</button>
     <button onclick="filterSection('men')"      id="pill-men"      class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">⚔️ For Men</button>
     <button onclick="filterSection('women')"    id="pill-women"    class="pill whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all">🌸 For Women</button>
@@ -90,17 +91,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-5" id="grid-women"></div>
   </div>
 
-  <div id="sec-women" class="mb-12 section-fade">
-    <div class="flex items-center gap-3 mb-5">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-lg" style="background:linear-gradient(to br,#fb7185,#c026d3)">🌸</div>
-      <div>
-        <h2 class="text-xl font-bold">Comic Series</h2>
-        <p class="text-slate-400 text-xs" id="count-women">Loading...</p>
-      </div>
-    </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5" id="grid-women"></div>
-  </div>
-
+  <!-- ✅ FIX 1 — Duplicate Comic Series block hata diya -->
 
 </main>
 
@@ -165,9 +156,9 @@ function renderCards(stories, gridId, countId) {
   }
 
   stories.forEach(s => {
-    const cfg      = CFG[s.section] || CFG.children;
-    const hasCover = s.cover    && s.cover    !== '';
-    const hasAnim  = s.animated && s.animated !== '';
+    const cfg       = CFG[s.section] || CFG.children;
+    const hasCover  = s.cover    && s.cover    !== '';
+    const hasAnim   = s.animated && s.animated !== '';
     const pageCount = s.pages ? s.pages.length : 0;
 
     const card = document.createElement('div');
@@ -201,17 +192,14 @@ function renderCards(stories, gridId, countId) {
         </div>
       </div>`;
 
-    // Replay button — sirf animation, book mat kholo
     const replayBtn = card.querySelector('.replay-btn');
     if (replayBtn) {
       replayBtn.addEventListener('click', e => { e.stopPropagation(); playAnim(s, card); });
     }
 
-    // Card click → book kholo
     card.addEventListener('click', () => openBook(s));
     grid.appendChild(card);
 
-    // Auto-play once on load
     if (hasAnim) setTimeout(() => playAnim(s, card), 300 + Math.random() * 600);
   });
 }
@@ -239,16 +227,18 @@ function openBook(story) {
 }
 
 function closeModal() { document.getElementById('modal').classList.add('hidden'); }
-document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
 
 function renderModal() {
-  const s       = currentStory;
-  const cfg     = CFG[s.section] || CFG.children;
-  const pages   = s.pages || [];
-  const total   = pages.length || 1;
-  const page    = pages[currentPage] || {};
-  const text    = page.text || s.description || 'Story content coming soon...';
-  const imgSrc  = page.animated_image || page.illustration || '';
+  const s         = currentStory;
+  const cfg       = CFG[s.section] || CFG.children;
+  const pages     = s.pages || [];
+  const total     = pages.length || 1;
+  const page      = pages[currentPage] || {};
+  const text      = page.text || s.description || 'Story content coming soon...';
+  const imgSrc    = page.animated_image || page.illustration || '';
   const imgStatic = page.illustration || imgSrc;
 
   const dots = Array.from({ length: Math.min(total, 8) }, (_, i) =>
@@ -296,7 +286,7 @@ function renderModal() {
           <p class="text-center text-xs py-1" style="background:#fef3c7;color:#92400e">👆 Tap image to replay</p>
         </div>` : ''}
 
-        <p class="text-base leading-relaxed font-serif" style="color:#374151;font-family:'Merriweather',serif">${text}</p>
+        <p class="text-base leading-relaxed" style="color:#374151;font-family:'Merriweather',serif">${text}</p>
 
         <div class="mt-6 flex items-center gap-3 rounded-xl p-3" style="background:#f5f3ff;border:1px solid #ddd6fe">
           <button class="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg shadow-md" style="background:#8b5cf6">🎧</button>
@@ -328,7 +318,6 @@ function renderModal() {
       </div>
     </div>`;
 
-  // Auto-play page image animation
   const pageImg = document.getElementById('page-modal-img');
   if (pageImg && pageImg.dataset.animated && pageImg.dataset.animated !== pageImg.dataset.static) {
     setTimeout(() => {
@@ -388,15 +377,10 @@ async function toggleBookmark(storyId) {
       headers: { 'X-CSRFToken': '{{ csrf_token }}' }
     });
     const data = await res.json();
-
-    // Button update karo
-    const btn = document.getElementById('bm-btn');
+    const btn  = document.getElementById('bm-btn');
     if (btn) btn.textContent = data.bookmarked ? '🔖' : '🤍';
-
-    // STORIES array update karo
     const s = STORIES.find(x => x.id === storyId);
     if (s) s.bookmarked = data.bookmarked;
-
     showToast(data.msg);
   } catch(e) { console.error(e); }
   {% else %}

@@ -36,8 +36,10 @@
     .pill:hover { background:#334155; }
     .section-fade { animation:fadeIn 0.3s ease; }
     @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-    {% block extra_css %}{% endblock %}
   </style>
+
+  {% block extra_css %}{% endblock %}  ← Style tag ke BAHAR aagaya
+
 </head>
 <body>
 
@@ -53,43 +55,43 @@
       <a href="/#features" class="hover:text-amber-400 transition-colors">Features</a>
     </div>
     <div class="flex items-center gap-2">
-  {% if user.is_authenticated %}
-    <a href="{% url 'profile' %}"
-       class="text-sm text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors">
-      👤 {{ user.username }}
-    </a>
-    <a href="{% url 'logout' %}"
-       class="text-sm text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors">
-      Log out
-    </a>
-  {% else %}
-    <a href="{% url 'login' %}"
-       class="text-sm text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors">
-      Log in
-    </a>
-    <a href="{% url 'register' %}"
-       class="text-sm font-bold px-4 py-1.5 rounded-full hover:shadow-lg transition-all"
-       style="background:linear-gradient(to right,#fbbf24,#f97316); color:#0f172a;">
-      Get Started
-    </a>
-  {% endif %}
-</div>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}"
+           class="text-sm text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors">
+          👤 {{ user.username }}
+        </a>
+        <a href="{% url 'logout' %}"
+           class="text-sm text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors">
+          Log out
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}"
+           class="text-sm text-slate-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors">
+          Log in
+        </a>
+        <a href="{% url 'register' %}"
+           class="text-sm font-bold px-4 py-1.5 rounded-full hover:shadow-lg transition-all"
+           style="background:linear-gradient(to right,#fbbf24,#f97316); color:#0f172a;">
+          Get Started
+        </a>
+      {% endif %}
+    </div>
   </div>
 </nav>
 
 {% block content %}{% endblock %}
+
 {% if messages %}
   {% for message in messages %}
   <div class="fixed top-20 right-4 z-50 px-5 py-3 rounded-xl text-sm font-semibold shadow-xl"
-       style="background:#16a34a; color:white;"
-       id="toast-msg">
+       style="background:#16a34a; color:white;" id="toast-msg">
     {{ message }}
   </div>
   {% endfor %}
   <script>
     setTimeout(() => {
       const t = document.getElementById('toast-msg');
-      if (t) t.style.opacity = '0', t.style.transition = 'opacity 0.5s', setTimeout(()=>t.remove(), 500);
+      if (t) t.style.opacity='0', t.style.transition='opacity 0.5s', setTimeout(()=>t.remove(), 500);
     }, 3000);
   </script>
 {% endif %}
@@ -101,7 +103,7 @@
     <span class="font-bold text-slate-300">StoryBook</span>
   </div>
   <p>Stories for every age, every emotion, every dream.</p>
-  <p class="mt-1">© 2025 StoryBook Platform · Django · PostgreSQL · AI Powered</p>
+  <p class="mt-1">© 2026 StoryBook Platform · Django · PostgreSQL · AI Powered</p>
 </footer>
 
 <script>
